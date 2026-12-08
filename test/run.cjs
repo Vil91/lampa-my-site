@@ -389,12 +389,25 @@ async function phoneWidths(env) {
 }
 
 async function settingsCheck(env) {
+  // Как человек: шестерёнка → «Мой сайт» → видно адрес сайта (с уже вписанным адресом!)
   const { page } = env;
-  const ok = await page.evaluate(() => {
-    const has = (Lampa.SettingsApi.allComponents ? Lampa.SettingsApi.allComponents() : null);
-    return !!(has ? has.my_site : true);
+  const before = env.log.errors.length;
+  await page.evaluate(() => {
+    Lampa.Storage.set('my_site_url', 'https://kino.test/');
+    Lampa.Storage.set('my_site_proxy', 'https://proxy.test/?u={url}');
+    Lampa.Utils.trigger(document.querySelector('.head .open--settings'), 'hover:enter');
   });
-  check('раздел настроек «Мой сайт» зарегистрирован', ok, null);
+  const folder = await page.waitForSelector('.settings-folder[data-component="my_site"]', { timeout: 10000 }).then(() => true).catch(() => false);
+  check('в настройках есть раздел «Мой сайт»', folder, null);
+  if (!folder) return;
+  await page.evaluate(() => Lampa.Utils.trigger(document.querySelector('.settings-folder[data-component="my_site"]'), 'hover:enter'));
+  const opened = await page.waitForSelector('.settings-param[data-name="my_site_url"]', { timeout: 10000 }).then(() => true).catch(() => false);
+  await wait(500);
+  await h.shot(page, 'settings_390');
+  const shown = await page.evaluate(() => (document.querySelector('.settings-param[data-name="my_site_url"] .settings-param__value') || {}).textContent || '');
+  const crashed = env.log.errors.slice(before);
+  check('экран настроек «Мой сайт» открывается с вписанным адресом, без сбоя', opened && shown === 'https://kino.test/' && crashed.length === 0, { opened, shown, crashed: crashed.slice(0, 2) });
+  await page.evaluate(() => { Lampa.Storage.set('my_site_proxy', ''); });
 }
 
 /* Media Station X: Лампа — веб-страница, сайт должен разрешать чтение (CORS) */

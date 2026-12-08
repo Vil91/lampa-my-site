@@ -1,5 +1,5 @@
 /*!
- * «Мой сайт» — плагин для Lampa. Версия 1.0.0
+ * «Мой сайт» — плагин для Lampa. Версия 1.0.1
  *
  * Что делает:
  *  1. Читает ваш сайт с фильмами (страницы с плеером, папку с файлами, JSON или M3U)
@@ -20,7 +20,7 @@
     if (window.my_site_plugin_ready) return;
     window.my_site_plugin_ready = true;
 
-    var VERSION = '1.0.0';
+    var VERSION = '1.0.1';
     var NAME = 'Мой сайт';
     var SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
 
@@ -2499,7 +2499,7 @@
 
         Lampa.SettingsApi.addParam({
             component: 'my_site',
-            param: {name: 'my_site_url', type: 'input', default: ''},
+            param: {name: 'my_site_url', type: 'input', values: '', default: ''}, /* values: '' обязательно, иначе экран настроек падает */
             field: {
                 name: 'Адрес сайта',
                 description: 'Главная страница или страница со списком фильмов, например https://мой-сайт.ru'
@@ -2539,7 +2539,7 @@
 
         Lampa.SettingsApi.addParam({
             component: 'my_site',
-            param: {name: 'my_site_proxy', type: 'input', default: ''},
+            param: {name: 'my_site_proxy', type: 'input', values: '', default: ''}, /* values: '' обязательно, иначе экран настроек падает */
             field: {
                 name: 'Прокси (необязательно)',
                 description: 'Нужен только если сайт не открывается в браузерной версии Лампы. Адрес подставляется перед ссылкой или вместо {url}'
