@@ -88,7 +88,7 @@ async function launch(opts = {}) {
     const req = route.request();
     const url = req.url();
     const u = new URL(url);
-    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.hostname === '127.0.0.1' || (opts.allowHosts || []).includes(u.hostname)) return route.continue();
 
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS, body: '' });
 
