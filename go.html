@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lampa — вход на сервер</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #121212;
+      color: #f2f2f2;
+      font-family: system-ui, -apple-system, sans-serif;
+      text-align: center;
+      padding: 24px;
+    }
+    .box { max-width: 460px; }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    p { color: #b5b5b5; font-size: 15px; line-height: 1.5; margin: 0 0 18px; }
+    a.btn {
+      display: inline-block;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: #e50914;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      margin: 6px;
+    }
+    a.btn.sec { background: #2b2b2b; }
+    #fallback { display: none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1 id="status">Подключение к серверу Lampa…</h1>
+    <p id="hint">Сейчас откроется ваш домашний каталог фильмов.</p>
+    <div id="fallback">
+      <a id="btn-tunnel" class="btn" href="#">Открыть по HTTPS</a>
+      <a id="btn-lan" class="btn sec" href="#">Открыть по Wi-Fi (LAN)</a>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var FALLBACK_TUNNEL = 'https://limits-clearance-molecular-republicans.trycloudflare.com';
+      var FALLBACK_LAN = 'http://192.168.20.178:9118';
+
+      function go(cfg) {
+        var tunnel = (cfg && cfg.tunnel) ? cfg.tunnel : FALLBACK_TUNNEL;
+        var lan = (cfg && cfg.lan) ? cfg.lan : FALLBACK_LAN;
+        var tUrl = tunnel + '/lampa-main/index.html';
+        var lUrl = lan + '/lampa-main/index.html';
+
+        document.getElementById('btn-tunnel').href = tUrl;
+        document.getElementById('btn-lan').href = lUrl;
+
+        var ctrl = window.AbortController ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4500) : null;
+
+        fetch(tunnel + '/online.js?v=' + Date.now(), ctrl ? { signal: ctrl.signal, mode: 'no-cors' } : { mode: 'no-cors' })
+          .then(function () {
+            if (timer) clearTimeout(timer);
+            window.location.replace(tUrl);
+          })
+          .catch(function () {
+            if (timer) clearTimeout(timer);
+            document.getElementById('status').textContent = 'Сервер временно недоступен';
+            document.getElementById('hint').textContent = 'Проверьте, что компьютер дома включён, или выберите адрес вручную:';
+            document.getElementById('fallback').style.display = 'block';
+          });
+      }
+
+      fetch('https://vil91.github.io/lampa-my-site/server.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(go)
+        .catch(function () { go(null); });
+    })();
+  </script>
+</body>
+</html>
