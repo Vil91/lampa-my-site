@@ -4,7 +4,7 @@
   if (window.lampac_tv_loader) return;
   window.lampac_tv_loader = true;
 
-  var FALLBACK_TUNNEL = 'https://limits-clearance-molecular-republicans.trycloudflare.com';
+  var FALLBACK_TUNNEL = 'https://pmc-grateful-heaven-switched.trycloudflare.com';
   var FALLBACK_LAN = 'http://192.168.20.178:9118';
   var CONFIG_URLS = [
     'https://vil91.github.io/lampa-my-site/server.json',
