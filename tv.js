@@ -4,8 +4,8 @@
   if (window.lampac_tv_loader) return;
   window.lampac_tv_loader = true;
 
-  var FALLBACK_TUNNEL = 'https://harbour-robust-workforce-cole.trycloudflare.com';
-  var FALLBACK_LAN = 'http://192.168.32.113:9118';
+  var FALLBACK_TUNNEL = 'https://inkjet-cottages-bless-rolls.trycloudflare.com';
+  var FALLBACK_LAN = 'http://192.168.20.178:9118';
   var CONFIG_URLS = [
     'https://vil91.github.io/lampa-my-site/server.json',
     'https://raw.githubusercontent.com/Vil91/lampa-my-site/main/server.json'
